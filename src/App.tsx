@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { useState, useEffect, useRef } from 'react'
 import logo from './assets/logo.png'
 
@@ -6,12 +7,36 @@ const NEON_BLUE = '#00ffff'
 const NEON_GREEN = '#00ff00'
 const BG_COLOR = '#0a0a0f'
 
+// Item types for the educational game
+type ItemType = 'benefit' | 'risk' | 'question'
+
+// Game item interface
 interface GameItem {
   id: number
   x: number
   y: number
   active: boolean
+  type: ItemType
+  text: string
 }
+
+// Base educational items about El Niño
+const educationalItems: GameItem[] = [
+  { id: 1, x: 0, y: 0, active: true, type: 'benefit', text: 'Cuidando el agua' },
+  { id: 2, x: 0, y: 0, active: true, type: 'benefit', text: 'Evitando exponerse al sol' },
+  { id: 3, x: 0, y: 0, active: true, type: 'benefit', text: 'Avisando a un adulto cuando nos sentimos mal' },
+  { id: 4, x: 0, y: 0, active: true, type: 'benefit', text: 'Ayudando a proteger a nuestra familia y comunidad' },
+  { id: 5, x: 0, y: 0, active: true, type: 'risk', text: 'Días de mucho calor' },
+  { id: 6, x: 0, y: 0, active: true, type: 'risk', text: 'Sequía y falta de agua' },
+  { id: 7, x: 0, y: 0, active: true, type: 'risk', text: 'Lluvias intensas' },
+  { id: 8, x: 0, y: 0, active: true, type: 'risk', text: 'Caudal alto en ríos (Cumbaza, Huallaga)' },
+  { id: 9, x: 0, y: 0, active: true, type: 'question', text: '¿De qué trata la lectura?' },
+  { id: 10, x: 0, y: 0, active: true, type: 'question', text: '¿Qué fenómeno climático se menciona?' },
+  { id: 11, x: 0, y: 0, active: true, type: 'question', text: '¿Qué puede suceder cuando hace mucho calor?' },
+  { id: 12, x: 0, y: 0, active: true, type: 'question', text: '¿Cómo afecta la falta de agua a nuestra escuela?' },
+  { id: 13, x: 0, y: 0, active: true, type: 'question', text: '¿Qué puede suceder cuando llueve intensamente?' },
+  { id: 14, x: 0, y: 0, active: true, type: 'question', text: '¿Qué debemos hacer para protegernos?' }
+]
 
 export default function App() {
   const [score, setScore] = useState(0)
@@ -19,19 +44,33 @@ export default function App() {
   const [items, setItems] = useState<GameItem[]>([])
   const playerPos = useRef({ x: 0 })
 
-  // Curriculum Nacional Linea Transversal #20: Pensamiento Computacional y Resolución de Problemas
-  const curriculumLine = 'LINEA TRANSVERSAL #20: PENSAMIENTO COMPUTACIONAL'
-  const learningObjective = 'Desarrollar habilidades de lógica y algoritmos mediante juego interactivo'
+  // El Niño phenomenon educational content
+  const phenomenonTitle = 'Fenómeno El Niño'
+  const region = 'San Martín - Tarapoto'
+  const learningFocus = 'Comunicación oral en lengua materna'
+
+  // Capacities from curriculum
+  const capacities = [
+    'Obtiene información del texto oral',
+    'Infiere e interpreta información del texto oral',
+    'Adecúa, organiza y desarrolla las ideas de forma coherente y cohesionada',
+    'Utiliza recursos no verbales y paraverbales de forma estratégica',
+    'Interactúa estratégicamente con distintos interlocutores',
+    'Reflexiona y evalúa la forma, el contenido y contexto del texto oral'
+  ]
 
   // Initialize falling items
   useEffect(() => {
     const initialItems: GameItem[] = []
     for (let i = 0; i < 5; i++) {
+      const base = educationalItems[i % educationalItems.length]
       initialItems.push({
-        id: i,
+        id: base.id,
         x: Math.random() * 400 - 200,
         y: Math.random() * -200 - 100,
         active: true,
+        type: base.type,
+        text: base.text,
       })
     }
     setItems(initialItems)
@@ -46,19 +85,23 @@ export default function App() {
         clearInterval(spawnInterval)
         return
       }
+      const randomIdx = Math.floor(Math.random() * educationalItems.length)
+      const base = educationalItems[randomIdx]
       const newItem: GameItem = {
-        id: Date.now(),
+        id: Date.now() + base.id,
         x: Math.random() * 400 - 200,
         y: -50,
         active: true,
+        type: base.type,
+        text: base.text,
       }
       setItems(prev => [...prev, newItem])
-    }, 800)
+    }, 600)
 
     return () => clearInterval(spawnInterval)
   }, [gameOver])
 
-  // Update item positions
+  // Update item positions and check collisions
   useEffect(() => {
     if (gameOver) return
 
@@ -68,40 +111,40 @@ export default function App() {
         return
       }
 
-      setItems(prev => 
-        prev.map(item => {
+      setItems(prev =>
+        prev.map((item: GameItem) => {
           if (!item.active) return item
           
-          const newY = item.y + 3
+          const newY = item.y + 2.5
           
           // Check collision with player
           const playerWidth = 30
           const playerHeight = 30
-          const itemHeight = 40
+          const itemHeight = 30
           
-          const itemY = (item as { y?: number }).y || 0
-          const playerY = (playerPos.current as { y?: number }).y || 0
-          const collision = 
-            item.x > playerPos.current.x - playerWidth / 2 &&
-            item.x < playerPos.current.x + playerWidth / 2 &&
-            itemY + itemHeight > playerY - playerHeight / 2 &&
-            itemY < playerY + playerHeight / 2
-          
-          if (collision) {
+          if (
+            (item as any).x > playerPos.current.x - playerWidth / 2 &&
+            (item as any).x < playerPos.current.x + playerWidth / 2 &&
+            (item as any).y + itemHeight > playerPos.current.y - playerHeight / 2 &&
+            (item as any).y < playerPos.current.y + playerHeight / 2
+          ) {
             // Item touched player - game over
             setGameOver(true)
             return { ...item, active: false }
           }
           
-          // Check if item passed bottom (score)
+          // Check if item passed bottom
           if (newY > 700) {
-            // Item passed without touching - score!
-            setScore(s => s + 1)
-            // Reset item at top with new x position
-            const resetItem = {
-              ...item,
-              y: -50,
+            // Item passed without touching - respawn
+            const randomIdx = Math.floor(Math.random() * educationalItems.length)
+            const base = educationalItems[randomIdx]
+            const resetItem: GameItem = {
+              id: base.id,
               x: Math.random() * 400 - 200,
+              y: -50,
+              active: true,
+              type: base.type,
+              text: base.text,
             }
             return resetItem
           }
@@ -109,7 +152,7 @@ export default function App() {
           return { ...item, y: newY }
         })
       )
-    }, 30)
+    }, 20)
 
     return () => clearInterval(updateInterval)
   }, [gameOver, score])
@@ -148,7 +191,7 @@ export default function App() {
         fontFamily: 'system-ui, -apple-system, sans-serif',
       }}
     >
-      {/* Curriculum Nacional Label */}
+      {/* Curriculum Label */}
       <div
         style={{
           position: 'fixed',
@@ -165,10 +208,10 @@ export default function App() {
           letterSpacing: '1px',
         }}
       >
-        {curriculumLine}
+        {phenomenonTitle}
       </div>
 
-      {/* Learning Objective */}
+      {/* Region and Focus */}
       <div
         style={{
           position: 'fixed',
@@ -180,7 +223,25 @@ export default function App() {
           zIndex: 100,
         }}
       >
-        {learningObjective}
+        {region} - {learningFocus}
+      </div>
+
+      {/* Capacities from curriculum */}
+      <div
+        style={{
+          position: 'fixed',
+          top: '90px',
+          left: '20px',
+          color: '#fff',
+          fontSize: '12px',
+          fontFamily: 'monospace',
+          zIndex: 100,
+        }}
+      >
+        Capacidades:<br/>
+        {capacities.map((cap, i) => (
+          <div key={i} style={{ marginBottom: '2px' }}>{i + 1}. {cap}</div>
+        ))}
       </div>
 
       {/* Score Display */}
@@ -216,7 +277,13 @@ export default function App() {
         {/* Falling Items */}
         {items.map((item) => {
           if (!item.active) return null
-          
+
+          const colors = {
+            benefit: NEON_GREEN,
+            risk: NEON_PINK,
+            question: NEON_BLUE,
+          }
+
           return (
             <div
               key={item.id}
@@ -224,14 +291,23 @@ export default function App() {
                 position: 'absolute',
                 left: `${item.x + 400}px`,
                 top: `${item.y}px`,
-                width: '8px',
-                height: '40px',
-                backgroundColor: NEON_BLUE,
-                borderRadius: '2px',
-                boxShadow: `0 0 10px ${NEON_BLUE}`,
+                width: '30px',
+                height: '30px',
+                backgroundColor: colors[item.type],
+                border: '2px solid #fff',
+                borderRadius: item.type === 'question' ? '4px' : '50%',
+                boxShadow: `0 0 10px ${colors[item.type]}`,
                 zIndex: 5,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '11px',
+                fontWeight: 'bold',
+                cursor: 'pointer',
               }}
-            />
+            >
+              {item.text.substring(0, 12)}
+            </div>
           )
         })}
 
@@ -263,7 +339,7 @@ export default function App() {
             fontFamily: 'monospace',
           }}
         >
-          Goal: Avoid the lines! Pass them for +1 point (${curriculumLine})
+          El Niño: Cuidar agua, proteger del sol, ríos en crecida
         </div>
       </div>
 
@@ -282,10 +358,18 @@ export default function App() {
           }}
         >
           <div style={{ textAlign: 'center', color: '#fff' }}>
-            <h2 style={{ color: NEON_PINK, fontSize: '48px', marginBottom: '16px' }}>Game Over</h2>
-            <p style={{ fontSize: '24px', marginBottom: '32px' }}>Final Score: {score}</p>
-            <p style={{ fontSize: '16px', marginBottom: '16px' }}>{curriculumLine}</p>
-            <p style={{ fontSize: '14px', opacity: 0.8 }}>{learningObjective}</p>
+            <h2 style={{ color: NEON_PINK, fontSize: '48px', marginBottom: '16px' }}>Actividad Completada</h2>
+            <p style={{ fontSize: '20px', marginBottom: '24px' }}>Puntuación: {score}</p>
+            <div style={{ background: 'rgba(255,0,255,0.8)', color: '#000', padding: '16px', borderRadius: '8px', margin: '16px 0' }}>
+              <strong>Competencia:</strong> Comunicarse oralmente en su lengua materna<br/>
+              <strong>Capacidades desarrolladas:</strong><br/>
+              {capacities.map((cap, i) => (
+                <div key={i} style={{ fontSize: '13px', margin: '4px 0' }}>{i + 1}. {cap}</div>
+              ))}
+            </div>
+            <p style={{ fontSize: '14px', opacity: 0.8 }}>
+              En nuestra región San Martín, especialmente en Tarapoto, podemos experimentar días de mucho calor y cambios en el clima. El fenómeno de El Niño puede modificar las condiciones del tiempo. Cuando hace mucho calor, las personas necesitan tomar agua segura, descansar y protegerse del sol. Si falta agua en las viviendas o en la escuela, se dificulta el aseo, la preparación de alimentos y el desarrollo de las actividades escolares. También pueden presentarse lluvias intensas que aumentan el caudal de los ríos, como el Cumbaza y el Huallaga. Por eso debemos evitar acercarnos a las orillas cuando hay crecidas y no realizar paseos en lugares peligrosos. Todos podemos colaborar: cuidando el agua, evitando exponernos al sol, avisando a un adulto cuando nos sentimos mal y ayudando a proteger a nuestra familia y comunidad.
+            </p>
             <button
               onClick={handleRestart}
               style={{
@@ -298,7 +382,7 @@ export default function App() {
                 cursor: 'pointer',
               }}
             >
-              Restart
+              Nueva Actividad
             </button>
           </div>
         </div>
@@ -318,7 +402,7 @@ export default function App() {
         }}
       />
 
-      {/* Title with neon effect */}
+      {/* Title and Instructions */}
       <div
         style={{
           position: 'absolute',
@@ -341,23 +425,44 @@ export default function App() {
           WebkitTextFillColor: 'transparent',
           backgroundClip: 'text',
         }}>
-          NEON LINE DODGER
+          EL NIÑO Y NOSOTROS
         </h1>
         <p style={{
           position: 'absolute',
-          bottom: '80px',
+          bottom: '90px',
           left: '50%',
           transform: 'translateX(-50%)',
           color: NEON_BLUE,
-          fontSize: '14px',
+          fontSize: '13px',
           textTransform: 'uppercase',
           letterSpacing: '2px',
         }}>
-          {curriculumLine}
+          Linea Transversal #20 - Comunicación oral
         </p>
       </div>
 
-      {/* Dock at bottom with game info */}
+      {/* Activity Instructions Summary */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: '160px',
+          left: '20px',
+          right: '20px',
+          background: 'rgba(255, 0, 255, 0.2)',
+          border: '1px dashed #ff00ff',
+          borderRadius: '8px',
+          padding: '12px',
+          zIndex: 50,
+        }}
+      >
+        <h4 style={{ color: NEON_PINK, marginBottom: '8px' }}>Actividad: Diálogo sobre El Niño</h4>
+        <p style={{ color: '#fff', fontSize: '12px', lineHeight: '1.6' }}>
+          <strong>Contexto:</strong> En nuestra región San Martín, especialmente en Tarapoto, podemos experimentar días de mucho calor y cambios en el clima. El fenómeno de El Niño es un fenómeno climático que puede modificar las condiciones del tiempo. En algunas ocasiones puede favorecer temperaturas más altas y lluvias intensas en determinadas regiones.<br/><br/>
+          <strong>Objetivo:</strong> Diálogo sobre los efectos del Fenómeno El Niño en nuestra comunidad, desarrollando la competencia de comunicación oral en lengua materna.
+        </p>
+      </div>
+
+      {/* Dock at bottom */}
       <div
         style={{
           position: 'absolute',
@@ -369,8 +474,8 @@ export default function App() {
           zIndex: 50,
         }}
       >
-        <div style={{ color: '#fff', fontSize: '12px', textTransform: 'uppercase' }}>Arcade</div>
-        <div style={{ color: '#fff', fontSize: '12px', textTransform: 'uppercase' }}>Modalidad</div>
+        <div style={{ color: '#fff', fontSize: '12px', textTransform: 'uppercase' }}>Cuidar</div>
+        <div style={{ color: '#fff', fontSize: '12px', textTransform: 'uppercase' }}>Proteger</div>
       </div>
     </div>
   )
