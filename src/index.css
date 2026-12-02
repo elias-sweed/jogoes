@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom neon variables */
+:root {
+  --neon-pink: #ff00ff;
+  --neon-blue: #00ffff;
+  --neon-green: #00ff00;
+  --bg-dark: #0a0a0f;
+  --bg-light: #1a1a24;
+}
+
+/* Neon text effects */
+.neon-text {
+  color: var(--neon-pink);
+  text-shadow: 0 0 10px var(--neon-pink), 0 0 20px var(--neon-pink);
+}
+
+.neon-blue-text {
+  color: var(--neon-blue);
+  text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+}
+
+.neon-green-text {
+  color: var(--neon-green);
+  text-shadow: 0 0 10px var(--neon-green), 0 0 20px var(--neon-green);
+}
+
+/* Glow effects */
+.glow-pink {
+  box-shadow: 0 0 20px rgba(255, 0, 255, 0.6);
+}
+
+.glow-blue {
+  box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+}
+
+.glow-green {
+  box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+}
+
+/* Background gradient */
+.neon-bg {
+  background: radial-gradient(circle at 30% 20%, #ff00ff 0%, #0a0a0f 100%);
+}
+
+/* Score badge */
+.score-badge {
+  background: var(--neon-green);
+  color: #000;
+  font-weight: bold;
+  min-width: 20px;
+  text-align: center;
+  border-radius: 50%;
+  padding: 2px 6px;
+}
+
+/* Container */
+.game-container {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
