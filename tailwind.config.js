@@ -1,5 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-module.exports = {
+export default {
   content: [
     './index.html',
     './src/**/*.{js,ts,jsx,tsx}',
@@ -22,7 +22,7 @@ module.exports = {
     },
   },
   plugins: [
-    function ({ addUtilities }: { addUtilities: any }) {
+    function ({ addUtilities }) {
       const newUtilities = {
         '.shadow-glow': {
           boxShadow: '0 0 20px rgba(255, 0, 255, 0.6)',
@@ -31,7 +31,7 @@ module.exports = {
           boxShadow: '0 0 10px rgba(0, 255, 255, 0.5)',
         },
         '.neon-glow': {
-          textShadow: `0 0 10px ${({}: any) => /* will be overridden */}`,
+          textShadow: `0 0 10px ${({}) => { /* will be overridden */ }}`,
         },
       }
       addUtilities(newUtilities, ['responsive', 'hover'])
