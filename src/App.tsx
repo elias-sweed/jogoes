@@ -89,6 +89,7 @@ export default function App() {
   const [streak, setStreak] = useState(0)
   const [maxStreak, setMaxStreak] = useState(0)
   const [answered, setAnswered] = useState(false)
+  const [items, setItems] = useState<GameItem[]>([])
   const playerPos = useRef({ x: 0 })
 
   useEffect(() => {
