@@ -30,15 +30,6 @@ const educationalItems: GameItem[] = [
   { id: 14, x: 0, y: 0, active: true, type: 'question', text: '¿Qué debemos hacer para protegernos?' }
 ]
 
-const capacities = [
-  'Obtiene información del texto oral',
-  'Infiere e interpreta información del texto oral',
-  'Adecúa, organiza y desarrolla las ideas de forma coherente y cohesionada',
-  'Utiliza recursos no verbales y paraverbales de forma estratégica',
-  'Interactúa estratégicamente con distintos interlocutores',
-  'Reflexiona y evalúa la forma, el contenido y contexto del texto oral'
-]
-
 const questionData = [
   {
     id: 1,
@@ -78,11 +69,19 @@ const questionData = [
   }
 ]
 
+const capacities = [
+  'Obtiene información del texto oral',
+  'Infiere e interpreta información del texto oral',
+  'Adecúa, organiza y desarrolla las ideas de forma coherente y cohesionada',
+  'Utiliza recursos no verbales y paraverbales de forma estratégica',
+  'Interactúa estratégicamente con distintos interlocutores',
+  'Reflexiona y evalúa la forma, el contenido y contexto del texto oral'
+]
+
 export default function App() {
   const [score, setScore] = useState(0)
   const [gamePhase, setGamePhase] = useState<'start' | 'playing' | 'final'>('start')
   const [currentIndex, setCurrentIndex] = useState(0)
-  const [items, setItems] = useState<GameItem[]>([])
   const [selectedAvatar, setSelectedAvatar] = useState('🚀')
   const [playerName, setPlayerName] = useState('Explorador/a')
   const [soundEnabled, setSoundEnabled] = useState(true)
@@ -284,7 +283,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-white">
+    <div className="min-h-screen bg-black text-white">
       <img
         src={logo}
         alt="Session Logo"
@@ -362,7 +361,7 @@ export default function App() {
                 </button>
               </div>
 
-              <label for="player-name" class="block text-sm font-bold text-cyan-200 mb-1.5">
+              <label htmlFor="player-name" className="block text-sm font-bold text-cyan-200 mb-1.5">
                 2. Escribe tu nombre (opcional):
               </label>
               <input
@@ -409,11 +408,11 @@ export default function App() {
                   className="hidden items-center gap-1 bg-orange-950/80 border border-orange-400 px-3 py-1.5 rounded-xl text-orange-300 font-bold text-xs sm:text-sm"
                 >
                   <span>🔥 Racha:</span>
-                  <span id="hud-streak" class="font-bold">0</span>
+                  <span id="hud-streak" className="font-bold">0</span>
                 </div>
                 <div className="flex items-center gap-1.5 bg-amber-950/75 border-2 border-amber-400/70 px-3.5 py-1.5 rounded-xl">
                   <span className="text-xl">⭐</span>
-                  <span id="hud-score" class="font-display text-lg sm:text-xl font-bold text-amber-300">{score}</span>
+                  <span id="hud-score" className="font-display text-lg sm:text-xl font-bold text-amber-300">{score}</span>
                 </div>
               </div>
             </div>
@@ -422,7 +421,6 @@ export default function App() {
               <div
                 id="progress-bar"
                 className="progress-fill h-full"
-                styleName="width: 5%;"
               />
             </div>
 
@@ -524,11 +522,10 @@ export default function App() {
             <h2
               className="font-display text-3xl sm:text-4xl font-bold text-white text-glow-lime mb-1"
             >
-              ¡Felicitaciones, <span id="final-name" class="text-amber-300">Campeón/a</span>!
+              ¡Felicitaciones, <span id="final-name" className="text-amber-300">Campeón/a</span>!
             </h2>
 
             <p
-              id="medal-title"
               className="text-lg sm:text-xl font-bold text-cyan-300 text-glow-cyan mb-6"
             >
               Medalla: ¡Super Estrella del 5° "B"!
@@ -584,7 +581,6 @@ export default function App() {
                 💙 Nuestro mensaje del 5° "A" - I.E. Juan Jiménez Pimentel:
               </p>
               <p
-                id="final-message"
                 className="text-sm sm:text-base text-slate-200 leading-relaxed"
               >
                 "En nuestra región San Martín, especialmente en Tarapoto, podemos
@@ -604,12 +600,18 @@ export default function App() {
             </div>
 
             <button
-              onClick="resetGame()
-              "
+              onClick={() => {
+                setScore(0)
+                setCurrentIndex(0)
+                setStreak(0)
+                setMaxStreak(0)
+                setGamePhase('start')
+                playClickSound()
+              }}
               className="btn-neon-primary text-white font-display text-xl font-bold px-8 py-4 rounded-2xl inline-flex items-center gap-3 cursor-pointer"
             >
               <span>🔄</span>
-              <span>VOLVER A JUGAR</span>
+              <span>JUGAR DE NUEVO</span>
             </button>
           </section>
         )}
@@ -625,41 +627,5 @@ export default function App() {
   )
 }
 
-// Append animation stylesheet
-const styleSheet = document.createElement('style')
-styleSheet.textContent`
-  :root {
-    --bg-deep: #0b0f19;
-    --bg-card: rgba(17, 24, 39, 0.88);
-    --neon-cyan: #00f3ff;
-    --neon-magenta: #ff2a85;
-    --neon-lime: #39ff14;
-    --neon-amber: #ffbe0b;
-    --neon-purple: #b5179e;
-  }
-  * { box-sizing: border-box; user-select: none; }
-  body { margin: 0; padding: 0; background-color: var(--bg-deep); color: #f8fafc; font-family: 'Nunito', sans-serif; min-height: 100vh; overflow-x: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  h1, h2, h3, .font-display { font-family: 'Fredoka', sans-serif; }
-  .text-glow-cyan { text-shadow: 0 0 12px rgba(0, 243, 255, 0.65); }
-  .text-glow-magenta { text-shadow: 0 0 12px rgba(255, 42, 133, 0.65); }
-  .text-glow-amber { text-shadow: 0 0 12px rgba(255, 190, 11, 0.65); }
-  .text-glow-lime { text-shadow: 0 0 12px rgba(57, 255, 20, 0.6); }
-  .neon-panel { position: relative; z-index: 10; background: var(--bg-card); backdrop-filter: blur(12px); border: 2px solid rgba(0, 243, 255, 0.45); box-shadow: 0 0 25px rgba(0, 243, 255, 0.15), inset 0 0 20px rgba(0, 243, 255, 0.05); border-radius: 28px; transition: all 0.3s ease; }
-  .option-btn { background: rgba(30, 41, 59, 0.75); border: 2px solid rgba(148, 163, 184, 0.35); border-radius: 20px; transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); cursor: pointer; }
-  .option-btn:hover:not(:disabled) { border-color: var(--neon-cyan); background: rgba(0, 243, 255, 0.12); box-shadow: 0 0 18px rgba(0, 243, 255, 0.3); transform: translateY(-2px); }
-  .option-btn:active:not(:disabled) { transform: scale(0.98); }
-  .option-correct { background: rgba(20, 83, 45, 0.65) !important; border-color: var(--neon-lime) !important; box-shadow: 0 0 22px rgba(57, 255, 20, 0.45) !important; animation: popBounce 0.45s ease; }
-  .option-wrong { background: rgba(127, 29, 29, 0.65) !important; border-color: var(--neon-magenta) !important; box-shadow: 0 0 20px rgba(255, 42, 133, 0.45) !important; animation: gentleShake 0.4s ease; }
-  .option-dimmed { opacity: 0.45; }
-  .avatar-card { background: rgba(30, 41, 59, 0.7); border: 2px solid rgba(148, 163, 184, 0.3); transition: all 0.2s ease; }
-  .avatar-card.selected { border-color: var(--neon-amber); background: rgba(255, 190, 11, 0.16); box-shadow: 0 0 18px rgba(255, 190, 11, 0.45); transform: scale(1.06); }
-  .badge-category { background: rgba(181, 23, 158, 0.25); border: 1.5px solid #f72585; box-shadow: 0 0 12px rgba(247, 37, 133, 0.3); }
-  @keyframes popBounce { 0% { transform: scale(1); } 45% { transform: scale(1.04); } 100% { transform: scale(1); } }
-  @keyframes gentleShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
-  @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
-  .animate-float { animation: floatSlow 3.5s ease-in-out infinite; }
-  .progress-track { background: rgba(15, 23, 42, 0.9); border: 1.5px solid rgba(0, 243, 255, 0.35); border-radius: 999px; overflow: hidden; }
-  .progress-fill { background: linear-gradient(90deg, #00f3ff, #39ff14, #ffbe0b); box-shadow: 0 0 12px rgba(0, 243, 255, 0.7); transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-  #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
-`
-document.head.appendChild(styleSheet)
+// Animation styles are loaded via Tailwind directives in tailwind.config.js
+// No inline stylesheet creation to avoid textContent errors
