@@ -17,7 +17,11 @@ export default function App() {
   const [score, setScore] = useState(0)
   const [gameOver, setGameOver] = useState(false)
   const [items, setItems] = useState<GameItem[]>([])
-  const playerPos = useRef({ x: 0, y: 0 })
+  const playerPos = useRef({ x: 0 })
+
+  // Curriculum Nacional Linea Transversal #20: Pensamiento Computacional y Resolución de Problemas
+  const curriculumLine = 'LINEA TRANSVERSAL #20: PENSAMIENTO COMPUTACIONAL'
+  const learningObjective = 'Desarrollar habilidades de lógica y algoritmos mediante juego interactivo'
 
   // Initialize falling items
   useEffect(() => {
@@ -75,11 +79,13 @@ export default function App() {
           const playerHeight = 30
           const itemHeight = 40
           
+          const itemY = (item as { y?: number }).y || 0
+          const playerY = (playerPos.current as { y?: number }).y || 0
           const collision = 
             item.x > playerPos.current.x - playerWidth / 2 &&
             item.x < playerPos.current.x + playerWidth / 2 &&
-            (item as GameItem).y + itemHeight > (playerPos.current.x || 0) - playerHeight / 2 &&
-            (item as GameItem).y < (playerPos.current.x || 0) + playerHeight / 2
+            itemY + itemHeight > playerY - playerHeight / 2 &&
+            itemY < playerY + playerHeight / 2
           
           if (collision) {
             // Item touched player - game over
@@ -129,32 +135,6 @@ export default function App() {
     setItems([])
   }
 
-  // Background pattern - neon grid overlay
-  const bgPattern = useRef(false)
-  
-  useEffect(() => {
-    if (!bgPattern.current) {
-      const canvas = document.createElement('canvas')
-      canvas.width = 80
-      canvas.height = 80
-      const ctx = canvas.getContext('2d')
-      if (ctx) {
-        ctx.fillStyle = 'rgba(255, 0, 255, 0.03)'
-        ctx.fillRect(0, 0, 80, 80)
-        ctx.fillStyle = 'rgba(0, 255, 255, 0.03)'
-        ctx.beginPath()
-        ctx.moveTo(0, 0)
-        ctx.lineTo(40, 40)
-        ctx.lineTo(80, 0)
-        ctx.lineTo(0, 40)
-        ctx.stroke()
-        ctx.fill()
-        document.body.style.backgroundImage = `url('data:image/png;base64,${canvas.toDataURL().split(',')[1]}')`
-      }
-      bgPattern.current = true
-    }
-  }, [])
-
   return (
     <div
       style={{
@@ -168,20 +148,41 @@ export default function App() {
         fontFamily: 'system-ui, -apple-system, sans-serif',
       }}
     >
-      {/* Neon grid canvas */}
-      <canvas
+      {/* Curriculum Nacional Label */}
+      <div
         style={{
           position: 'fixed',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          pointerEvents: 'none',
-          opacity: 0.5,
+          top: '20px',
+          left: '20px',
+          background: 'rgba(255, 0, 255, 0.9)',
+          color: '#000',
+          padding: '8px 16px',
+          borderRadius: '4px',
+          fontSize: '14px',
+          fontWeight: 'bold',
+          textTransform: 'uppercase',
+          zIndex: 100,
+          letterSpacing: '1px',
         }}
-        ref={() => {}}
-      />
-      
+      >
+        {curriculumLine}
+      </div>
+
+      {/* Learning Objective */}
+      <div
+        style={{
+          position: 'fixed',
+          top: '50px',
+          left: '20px',
+          color: NEON_BLUE,
+          fontSize: '13px',
+          fontFamily: 'monospace',
+          zIndex: 100,
+        }}
+      >
+        {learningObjective}
+      </div>
+
       {/* Score Display */}
       <div
         style={{
@@ -262,7 +263,7 @@ export default function App() {
             fontFamily: 'monospace',
           }}
         >
-          Goal: Avoid the lines! Pass them for +1 point
+          Goal: Avoid the lines! Pass them for +1 point (${curriculumLine})
         </div>
       </div>
 
@@ -283,6 +284,8 @@ export default function App() {
           <div style={{ textAlign: 'center', color: '#fff' }}>
             <h2 style={{ color: NEON_PINK, fontSize: '48px', marginBottom: '16px' }}>Game Over</h2>
             <p style={{ fontSize: '24px', marginBottom: '32px' }}>Final Score: {score}</p>
+            <p style={{ fontSize: '16px', marginBottom: '16px' }}>{curriculumLine}</p>
+            <p style={{ fontSize: '14px', opacity: 0.8 }}>{learningObjective}</p>
             <button
               onClick={handleRestart}
               style={{
@@ -340,6 +343,18 @@ export default function App() {
         }}>
           NEON LINE DODGER
         </h1>
+        <p style={{
+          position: 'absolute',
+          bottom: '80px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          color: NEON_BLUE,
+          fontSize: '14px',
+          textTransform: 'uppercase',
+          letterSpacing: '2px',
+        }}>
+          {curriculumLine}
+        </p>
       </div>
 
       {/* Dock at bottom with game info */}
@@ -355,7 +370,7 @@ export default function App() {
         }}
       >
         <div style={{ color: '#fff', fontSize: '12px', textTransform: 'uppercase' }}>Arcade</div>
-        <div style={{ color: '#fff', fontSize: '12px', textTransform: 'uppercase' }}>Mode</div>
+        <div style={{ color: '#fff', fontSize: '12px', textTransform: 'uppercase' }}>Modalidad</div>
       </div>
     </div>
   )
