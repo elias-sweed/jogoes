@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // Silk WebGL Visualizer - simplified version with Canvas 2D for performance
 const useSilkPattern = (width: number, height: number) => {
@@ -23,8 +23,6 @@ const useSilkPattern = (width: number, height: number) => {
         // Create flowing pattern similar to Silk's WebGL fragment shader
         const cx = x / width - 0.5
         const cy = y / height - 0.5
-        const distance = Math.sqrt(cx * cx + cy * cy)
-        const angle = Math.atan2(cy, cx)
 
         // Radial sine waves with rotation
         const t = Date.now() / 1000

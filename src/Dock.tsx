@@ -19,7 +19,7 @@ interface DockProps {
   magnification?: number
 }
 
-const Dock: React.FC<DockProps> = ({ items, position = 'bottom', accentColor = '#0a84ff', badgeColor = '#ff453a', baseSize = 50, magnification = 70 }) => {
+const Dock: React.FC<DockProps> = ({ items, accentColor = '#0a84ff', badgeColor = '#ff453a', baseSize = 50, magnification = 70 }) => {
   const [hoveredIndex, setHoveredIndex] = useState(-1)
   const dockRef = useRef<HTMLDivElement>(null)
 
@@ -28,7 +28,6 @@ const Dock: React.FC<DockProps> = ({ items, position = 'bottom', accentColor = '
       if (!dockRef.current) return
       const rect = dockRef.current.getBoundingClientRect()
       const x = e.clientX - rect.left
-      const y = e.clientY - rect.top
 
       // Determine which item is under the mouse
       const itemsElement = dockRef.current.querySelectorAll('[data-dock-item]')
@@ -55,10 +54,7 @@ const Dock: React.FC<DockProps> = ({ items, position = 'bottom', accentColor = '
     }
   }, [hoveredIndex])
 
-  const totalItems = items.length
   const gap = 10
-  const dockWidth = totalItems * baseSize + (totalItems - 1) * gap
-  const startX = (dockWidth / 2) - (baseSize / 2)
 
   return (
     <div

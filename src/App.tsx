@@ -17,7 +17,7 @@ export default function App() {
   const [score, setScore] = useState(0)
   const [gameOver, setGameOver] = useState(false)
   const [items, setItems] = useState<GameItem[]>([])
-  const playerPos = useRef({ x: 0 })
+  const playerPos = useRef({ x: 0, y: 0 })
 
   // Initialize falling items
   useEffect(() => {
@@ -73,14 +73,13 @@ export default function App() {
           // Check collision with player
           const playerWidth = 30
           const playerHeight = 30
-          const itemWidth = 8
           const itemHeight = 40
           
           const collision = 
             item.x > playerPos.current.x - playerWidth / 2 &&
             item.x < playerPos.current.x + playerWidth / 2 &&
-            item.y + itemHeight > playerPos.current.y - playerHeight / 2 &&
-            item.y < playerPos.current.y + playerHeight / 2
+            (item as GameItem).y + itemHeight > (playerPos.current.x || 0) - playerHeight / 2 &&
+            (item as GameItem).y < (playerPos.current.x || 0) + playerHeight / 2
           
           if (collision) {
             // Item touched player - game over
@@ -225,7 +224,7 @@ export default function App() {
                 left: `${item.x + 400}px`,
                 top: `${item.y}px`,
                 width: '8px',
-                height: `${item.y > 500 ? 8 : 40}px`,
+                height: '40px',
                 backgroundColor: NEON_BLUE,
                 borderRadius: '2px',
                 boxShadow: `0 0 10px ${NEON_BLUE}`,
